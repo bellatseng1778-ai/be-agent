@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>貝嘉婚創｜客戶管理助理</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f7f7f5;--bg-tertiary:#f0ede8;
+  --text-primary:#1a1a1a;--text-secondary:#666660;--text-tertiary:#999993;
+  --border-tertiary:rgba(0,0,0,.1);--border-secondary:rgba(0,0,0,.18);--border-primary:rgba(0,0,0,.28);
+  --radius-md:8px;--radius-lg:12px;
+  --accent:#7F77DD;--accent-dark:#534AB7;--accent-light:#EEEDFE;--accent-text:#534AB7;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg-primary:#1e1e1c;--bg-secondary:#252523;--bg-tertiary:#2c2c2a;
+  --text-primary:#f0ede8;--text-secondary:#a0a09a;--text-tertiary:#666660;
+  --border-tertiary:rgba(255,255,255,.1);--border-secondary:rgba(255,255,255,.18);--border-primary:rgba(255,255,255,.28);
+  --accent-light:#26215C;--accent-text:#AFA9EC;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text-primary);background:var(--bg-tertiary);margin:0}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:192px;flex-shrink:0;border-right:0.5px solid var(--border-tertiary);padding:1rem 0;display:flex;flex-direction:column;gap:2px;background:var(--bg-secondary);overflow-y:auto}
+.logo{padding:0 1rem .875rem;border-bottom:0.5px solid var(--border-tertiary);margin-bottom:6px}
+.logo-main{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:1px}
+.logo-sub{font-size:11px;color:var(--text-secondary)}
+.nav-section{font-size:10px;color:var(--text-tertiary);padding:8px 1rem 2px;letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 1rem;font-size:13px;cursor:pointer;color:var(--text-secondary);transition:background .12s;user-select:none}
+.nav-item:hover{background:var(--bg-primary);color:var(--text-primary)}
+.nav-item.active{background:var(--bg-primary);color:var(--text-primary);font-weight:500;border-right:2px solid var(--accent)}
+.nav-item i{font-size:15px}
+
+/* Main */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.topbar{padding:.875rem 1.5rem;border-bottom:0.5px solid var(--border-tertiary);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg-primary)}
+.topbar h2{font-size:15px;font-weight:600}
+.content{flex:1;overflow-y:auto;padding:1.5rem;background:var(--bg-tertiary)}
+.page{display:none}
+.page.active{display:block}
+
+/* Buttons */
+.btn{padding:6px 12px;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);background:var(--bg-primary);color:var(--text-primary);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;transition:background .12s}
+.btn:hover{background:var(--bg-secondary)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent-dark)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Cards */
+.card{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:1rem 1.25rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.stat-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.875rem 1rem}
+.stat-num{font-size:22px;font-weight:600;margin-bottom:1px}
+.stat-label{font-size:11px;color:var(--text-secondary)}
+.stat-purple .stat-num{color:var(--accent)}
+
+/* Client grid */
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.client-card{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.client-card:hover{border-color:var(--accent)}
+.c-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--accent-text);flex-shrink:0}
+.client-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.client-sub{font-size:11px;color:var(--text-secondary)}
+
+/* Badges */
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:999px;font-weight:500}
+.bp{background:#EEEDFE;color:#534AB7}.bc{background:#EAF3DE;color:#3B6D11}
+.bd{background:#E1F5EE;color:#0F6E56}.bf{background:#FCEBEB;color:#A32D2D}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:3px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;color:var(--text-secondary);font-weight:500}
+input,select,textarea{padding:7px 10px;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);font-size:13px;background:var(--bg-primary);color:var(--text-primary);font-family:inherit;width:100%}
+textarea{resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(127,119,221,.15)}
+.section-title{font-size:12px;font-weight:600;color:var(--text-secondary);margin:1rem 0 .6rem;padding-bottom:5px;border-bottom:0.5px solid var(--border-tertiary);text-transform:uppercase;letter-spacing:.04em}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:10px;padding-bottom:16px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:13px;top:28px;width:1px;height:calc(100% - 10px);background:var(--border-tertiary)}
+.tl-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border-tertiary);background:var(--bg-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.tl-dot.done{background:#EAF3DE;border-color:#639922;color:#3B6D11}
+.tl-dot.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent-text)}
+.tl-dot.pending{color:var(--text-tertiary)}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:1px;padding-top:3px}
+.tl-sub{font-size:11px;color:var(--text-secondary)}
+
+/* AI Box */
+.ai-box{background:var(--bg-secondary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:1rem;margin-top:.875rem}
+.ai-label{font-size:11px;font-weight:600;color:var(--accent-text);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.ai-out{font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--text-primary);min-height:40px}
+.ai-loading{color:var(--text-secondary);font-style:italic}
+
+/* Vendor table */
+.v-table{width:100%;border-collapse:collapse;font-size:13px}
+.v-table th{text-align:left;padding:7px 10px;font-size:11px;font-weight:600;color:var(--text-secondary);border-bottom:0.5px solid var(--border-tertiary);background:var(--bg-secondary);text-transform:uppercase;letter-spacing:.04em}
+.v-table td{padding:8px 10px;border-bottom:0.5px solid var(--border-tertiary);vertical-align:middle}
+.v-table tr:last-child td{border-bottom:none}
+.v-table tbody tr:hover td{background:var(--bg-secondary)}
+
+/* Payment */
+.payment-bar-wrap{background:var(--bg-tertiary);border-radius:999px;height:6px;overflow:hidden;margin:4px 0}
+.payment-bar{height:100%;border-radius:999px;background:var(--accent);transition:width .3s}
+
+/* Flow */
+.flow-item{display:flex;align-items:start;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border-tertiary)}
+.flow-item:last-child{border:none}
+.flow-num{width:22px;height:22px;border-radius:50%;background:var(--accent-light);color:var(--accent-text);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.flow-time{font-size:11px;color:var(--text-secondary);min-width:42px;padding-top:2px}
+.flow-title{font-size:13px;font-weight:500}
+.flow-note{font-size:11px;color:var(--text-secondary);margin-top:1px}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border-tertiary);margin-bottom:1rem}
+.tab{padding:7px 16px;font-size:12px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;font-weight:500;transition:color .12s}
+.tab.active{color:var(--accent-text);border-bottom-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg-primary);border-radius:var(--radius-lg);padding:1.5rem;width:min(560px,92vw);max-height:85vh;overflow-y:auto;border:0.5px solid var(--border-secondary)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.modal-title{font-size:15px;font-weight:600}
+
+/* Pay rows */
+.pay-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border-tertiary);font-size:13px}
+.pay-row:last-child{border:none}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text-primary);color:var(--bg-primary);padding:10px 18px;border-radius:var(--radius-md);font-size:13px;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-main">貝嘉婚創</div>
+      <div class="logo-sub">客戶管理助理</div>
+    </div>
+    <div class="nav-section">客戶</div>
+    <div class="nav-item active" onclick="nav('clients',this)"><i class="ti ti-users"></i>客戶列表</div>
+    <div class="nav-item" onclick="nav('add',this)"><i class="ti ti-user-plus"></i>新增客戶</div>
+    <div class="nav-section">執行</div>
+    <div class="nav-item" onclick="nav('timeline',this)"><i class="ti ti-calendar-event"></i>日程追蹤</div>
+    <div class="nav-item" onclick="nav('flow',this)"><i class="ti ti-list-check"></i>流程表</div>
+    <div class="nav-item" onclick="nav('contract',this)"><i class="ti ti-file-text"></i>合約擬定</div>
+    <div class="nav-section">管理</div>
+    <div class="nav-item" onclick="nav('vendor',this)"><i class="ti ti-building-store"></i>廠商管理</div>
+    <div class="nav-item" onclick="nav('payment',this)"><i class="ti ti-receipt"></i>付款追蹤</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">所有客戶</h2>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="nav('add',null)"><i class="ti ti-plus"></i>新增客戶</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- 客戶列表 -->
+      <div class="page active" id="page-clients">
+        <div class="stats">
+          <div class="stat-card stat-purple"><div class="stat-num" id="cnt-total">0</div><div class="stat-label">總客戶數</div></div>
+          <div class="stat-card"><div class="stat-num" id="cnt-plan">0</div><div class="stat-label">籌備中</div></div>
+          <div class="stat-card"><div class="stat-num" id="cnt-done">0</div><div class="stat-label">已完成</div></div>
+          <div class="stat-card"><div class="stat-num" id="cnt-rev">0</div><div class="stat-label">總金額（萬）</div></div>
+        </div>
+        <div class="client-grid" id="client-grid"></div>
+      </div>
+
+      <!-- 新增客戶 -->
+      <div class="page" id="page-add">
+        <div class="card">
+          <div class="section-title">基本資料</div>
+          <div class="form-grid">
+            <div class="form-group"><label>新郎姓名</label><input id="f-groom" placeholder="陳大明"></div>
+            <div class="form-group"><label>新娘姓名</label><input id="f-bride" placeholder="林小美"></div>
+            <div class="form-group"><label>聯絡電話</label><input id="f-phone" placeholder="0912-345-678"></div>
+            <div class="form-group"><label>聯絡 Email</label><input id="f-email" placeholder="couple@gmail.com"></div>
+            <div class="form-group"><label>婚禮日期</label><input id="f-date" type="date"></div>
+            <div class="form-group"><label>婚宴地點</label><input id="f-venue" placeholder="台中裕元花園酒店"></div>
+            <div class="form-group"><label>預估桌數</label><input id="f-tables" type="number" placeholder="20"></div>
+            <div class="form-group"><label>服務項目</label>
+              <select id="f-service">
+                <option>全方位婚禮服務</option>
+                <option>婚禮顧問統籌</option>
+                <option>婚禮布置規劃執行</option>
+                <option>傳統文定迎娶儀式引導</option>
+                <option>廠商整合溝通</option>
+                <option>平面設計發包</option>
+              </select>
+            </div>
+            <div class="form-group"><label>服務費用（元）</label><input id="f-fee" type="number" placeholder="60000"></div>
+            <div class="form-group"><label>狀態</label>
+              <select id="f-status">
+                <option value="planning">籌備中</option>
+                <option value="confirmed">已確認</option>
+                <option value="done">已完成</option>
+              </select>
+            </div>
+            <div class="form-group full"><label>備註 / 風格偏好</label><textarea id="f-note" placeholder="特殊需求、風格偏好…"></textarea></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="addClient()"><i class="ti ti-check"></i>儲存客戶</button>
+            <button class="btn" onclick="nav('clients',null)">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日程追蹤 -->
+      <div class="page" id="page-timeline">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem">
+            <label style="font-size:12px;color:var(--text-secondary);font-weight:500">選擇客戶</label>
+            <select id="tl-select" onchange="renderTimeline()" style="max-width:220px"></select>
+          </div>
+          <div class="timeline" id="tl-view"></div>
+          <div class="btn-group" style="margin-top:.875rem">
+            <button class="btn" onclick="aiTimeline()"><i class="ti ti-sparkles"></i>AI 分析進度</button>
+          </div>
+          <div class="ai-box" id="tl-ai-box" style="display:none">
+            <div class="ai-label"><i class="ti ti-sparkles"></i>AI 進度建議</div>
+            <div class="ai-out" id="tl-ai-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 流程表 -->
+      <div class="page" id="page-flow">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:.875rem;flex-wrap:wrap">
+            <select id="fl-client" style="max-width:180px"></select>
+            <div class="tabs" style="border:none;margin:0">
+              <div class="tab active" onclick="switchFlowTab('wedding',this)">迎娶儀式</div>
+              <div class="tab" onclick="switchFlowTab('wendin',this)">文定儀式</div>
+            </div>
+            <button class="btn" onclick="aiFlow()"><i class="ti ti-sparkles"></i>AI 生成流程</button>
+            <button class="btn" onclick="printFlow()"><i class="ti ti-printer"></i>列印 / 匯出</button>
+          </div>
+          <div class="tab-content active" id="fl-wedding"><div id="fl-wedding-view"></div></div>
+          <div class="tab-content" id="fl-wendin"><div id="fl-wendin-view"></div></div>
+          <div class="ai-box" id="fl-ai-box" style="display:none">
+            <div class="ai-label"><i class="ti ti-sparkles"></i>AI 客製流程建議</div>
+            <div class="ai-out" id="fl-ai-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 合約擬定 -->
+      <div class="page" id="page-contract">
+        <div class="card">
+          <div class="section-title">合約資訊</div>
+          <div class="form-grid">
+            <div class="form-group"><label>選擇客戶</label><select id="ct-select" onchange="fillContract()"></select></div>
+            <div class="form-group"><label>合約日期</label><input id="ct-date" type="date"></div>
+            <div class="form-group"><label>服務項目</label><input id="ct-service"></div>
+            <div class="form-group"><label>服務費用（元）</label><input id="ct-fee" type="number"></div>
+            <div class="form-group"><label>訂金比例</label>
+              <select id="ct-dep"><option value="30">30%</option><option value="50">50%</option><option value="100">全額</option></select>
+            </div>
+            <div class="form-group"><label>婚禮日期</label><input id="ct-wedding" type="date"></div>
+            <div class="form-group full"><label>特殊條款（選填）</label><textarea id="ct-extra" placeholder="例：如遇不可抗力因素需重新協議…"></textarea></div>
+          </div>
+          <button class="btn btn-primary" onclick="genContract()"><i class="ti ti-sparkles"></i>AI 擬定合約</button>
+          <div class="ai-box" id="ct-box" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div class="ai-label" style="margin:0"><i class="ti ti-file-text"></i>合約草稿</div>
+              <button class="btn btn-sm" onclick="copyText('ct-out')"><i class="ti ti-copy"></i>複製全文</button>
+            </div>
+            <div class="ai-out" id="ct-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 廠商管理 -->
+      <div class="page" id="page-vendor">
+        <div class="card" style="margin-bottom:1rem">
+          <div class="section-title">新增廠商</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="form-group" style="min-width:130px"><label>廠商名稱</label><input id="v-name" placeholder="光影美學影像"></div>
+            <div class="form-group" style="min-width:120px"><label>類別</label>
+              <select id="v-cat">
+                <option>攝影/錄影</option><option>花藝布置</option><option>音響燈光</option>
+                <option>主持人</option><option>喜餅禮品</option><option>婚紗禮服</option>
+                <option>化妝造型</option><option>喜車</option><option>其他</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:90px"><label>聯絡人</label><input id="v-contact" placeholder="小陳"></div>
+            <div class="form-group" style="min-width:130px"><label>電話</label><input id="v-phone" placeholder="0911-234-567"></div>
+            <div class="form-group" style="min-width:130px"><label>備註</label><input id="v-note" placeholder="合作說明…"></div>
+            <button class="btn btn-primary" style="align-self:flex-end" onclick="addVendor()"><i class="ti ti-plus"></i>新增</button>
+          </div>
+        </div>
+        <div class="card">
+          <table class="v-table">
+            <thead><tr><th>廠商名稱</th><th>類別</th><th>聯絡人</th><th>電話</th><th>備註</th><th></th></tr></thead>
+            <tbody id="vendor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 付款追蹤 -->
+      <div class="page" id="page-payment">
+        <div id="payment-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 客戶詳情 Modal -->
+<div class="overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-name">客戶詳情</div>
+      <button class="btn btn-sm" onclick="closeModal()"><i class="ti ti-x"></i>關閉</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STUDIO = {name:'貝嘉婚創設計工作室',owner:'Bella Tseng（鄭貝拉）',tax:'87038550',web:'beweddingdesigns.com'};
+const API_KEY = '';  // 請填入您的 Anthropic API Key
+
+let clients = [
+  {id:1,groom:'張志明',bride:'陳怡君',phone:'0912-111-222',email:'couple1@gmail.com',date:'2025-10-18',venue:'台中裕元花園酒店',tables:25,service:'全方位婚禮服務',fee:80000,note:'喜歡乾燥花系列，需要傳統儀式引導',status:'planning',paid:24000},
+  {id:2,groom:'林家豪',bride:'王雅婷',phone:'0933-222-333',email:'couple2@gmail.com',date:'2025-08-02',venue:'台中日月千禧酒店',tables:18,service:'婚禮布置規劃執行',fee:55000,note:'現代簡約風，白色為主',status:'confirmed',paid:55000},
+  {id:3,groom:'黃俊傑',bride:'李佳穎',phone:'0966-333-444',email:'couple3@gmail.com',date:'2024-12-08',venue:'台中長榮桂冠',tables:30,service:'婚禮顧問統籌',fee:70000,note:'已完成，客戶評價優良',status:'done',paid:70000},
+];
+let nextId = 4;
+
+let vendors = [
+  {id:1,name:'光影美學影像',cat:'攝影/錄影',contact:'小陳',phone:'0911-234-567',note:'合作3年，品質穩定'},
+  {id:2,name:'花漾森林花藝',cat:'花藝布置',contact:'Jenny',phone:'0922-345-678',note:'乾燥花專門'},
+  {id:3,name:'聲色音響',cat:'音響燈光',contact:'阿偉',phone:'0933-456-789',note:''},
+];
+let nextVid = 4;
+let flowTab = 'wedding';
+
+const sm = {planning:{label:'籌備中',cls:'bp'},confirmed:{label:'已確認',cls:'bc'},done:{label:'已完成',cls:'bd'}};
+const stages = [
+  {icon:'ti-message',label:'初次洽談',sub:'確認需求、服務說明'},
+  {icon:'ti-signature',label:'合約簽署',sub:'合約確認、訂金收取'},
+  {icon:'ti-building',label:'場地確認',sub:'場地丈量、布置規劃'},
+  {icon:'ti-users',label:'廠商整合',sub:'攝影、花藝、音響協調'},
+  {icon:'ti-checklist',label:'婚前確認',sub:'流程表定稿、彩排說明'},
+  {icon:'ti-heart',label:'婚禮當天',sub:'現場執行、儀式引導'},
+  {icon:'ti-photo',label:'婚後回饋',sub:'相片交付、問卷收集'},
+];
+const defaultWedding = [
+  {time:'09:00',title:'男方準備出發',note:'捧花、戒指、禮車確認'},
+  {time:'09:30',title:'禮車抵達女方家',note:'迎親隊伍就位'},
+  {time:'09:45',title:'討喜遊戲',note:'姊妹淘考驗新郎'},
+  {time:'10:00',title:'捧花交接',note:'新郎獻捧花、新娘開門'},
+  {time:'10:10',title:'奉茶儀式',note:'新人向女方父母奉茶'},
+  {time:'10:30',title:'出發前往婚宴場地',note:'禮車車隊出發'},
+  {time:'12:00',title:'婚宴開始',note:'賓客入座、開場影片播放'},
+  {time:'12:20',title:'新人進場',note:'伴郎伴娘引導'},
+  {time:'12:30',title:'交換誓詞',note:''},
+  {time:'12:40',title:'敬酒巡桌',note:'預計三巡'},
+  {time:'15:00',title:'婚宴結束',note:'賓客送行'},
+];
+const defaultWendin = [
+  {time:'08:00',title:'安床/請神',note:'男方宅先行布置'},
+  {time:'09:00',title:'女方準備',note:'新娘梳妝、親友到場'},
+  {time:'10:00',title:'男方迎親隊伍抵達',note:'媒人婆引導流程'},
+  {time:'10:10',title:'合八字/換庚帖',note:'雙方父母交換資料'},
+  {time:'10:20',title:'戴戒指、項鍊',note:'新郎為新娘配戴'},
+  {time:'10:30',title:'奉茶文定',note:'新人向雙方長輩奉茶'},
+  {time:'11:00',title:'訂婚宴',note:'親友入座用餐'},
+  {time:'12:00',title:'圓滿結束',note:'媒人婆致詞'},
+];
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function stageStatus(c,i){
+  if(c.status==='done')return'done';
+  if(c.status==='confirmed')return i<3?'done':i===3?'active':'pending';
+  return i===0?'active':'pending';
+}
+
+function initSelects(){
+  ['tl-select','fl-client','ct-select'].forEach(id=>{
+    const s=document.getElementById(id);if(!s)return;
+    s.innerHTML=clients.map(c=>`<option value="${c.id}">${c.groom} & ${c.bride}</option>`).join('');
+  });
+}
+
+function renderClients(){
+  const g=document.getElementById('client-grid');
+  g.innerHTML=clients.length?clients.map(c=>{
+    const init=(c.groom[0]||'?')+(c.bride[0]||'?');
+    const st=sm[c.status];
+    const pct=c.fee?Math.round(c.paid/c.fee*100):0;
+    return `<div class="client-card" onclick="showDetail(${c.id})">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="c-avatar">${init}</div>
+        <div><div class="client-name">${c.groom} & ${c.bride}</div><div class="client-sub">${c.date}</div></div>
+      </div>
+      <div class="client-sub" style="margin-bottom:5px"><i class="ti ti-building" style="font-size:11px"></i> ${c.venue||'—'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span class="badge ${st.cls}">${st.label}</span>
+        <span style="font-size:10px;color:var(--text-secondary)">收款 ${pct}%</span>
+      </div>
+      <div class="payment-bar-wrap"><div class="payment-bar" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join(''):'<div style="color:var(--text-secondary);font-size:13px;padding:2rem 0">尚未新增任何客戶</div>';
+  const total=clients.reduce((s,c)=>s+(c.fee||0),0);
+  document.getElementById('cnt-total').textContent=clients.length;
+  document.getElementById('cnt-plan').textContent=clients.filter(c=>c.status!=='done').length;
+  document.getElementById('cnt-done').textContent=clients.filter(c=>c.status==='done').length;
+  document.getElementById('cnt-rev').textContent=(total/10000).toFixed(1);
+}
+
+function showDetail(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const pct=c.fee?Math.round(c.paid/c.fee*100):0;
+  document.getElementById('modal-name').textContent=`${c.groom} & ${c.bride}`;
+  document.getElementById('modal-body').innerHTML=`
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      ${[['婚禮日期',c.date||'—'],['場地',c.venue||'—'],['桌數',c.tables?c.tables+'桌':'—'],['服務',c.service],['電話',c.phone||'—'],['Email',c.email||'—'],['服務費用',c.fee?c.fee.toLocaleString()+'元':'—'],['已收款',c.paid.toLocaleString()+'元（'+pct+'%）'],['備註',c.note||'—']].map(([k,v])=>`
+      <tr><td style="padding:6px 0;color:var(--text-secondary);width:75px;font-size:12px;font-weight:500">${k}</td><td style="padding:6px 0;font-size:13px">${v}</td></tr>`).join('')}
+    </table>
+    <div style="margin:8px 0 1rem">
+      <div class="payment-bar-wrap"><div class="payment-bar" style="width:${pct}%"></div></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-sm" onclick="closeModal();goPage('timeline',${id})"><i class="ti ti-calendar-event"></i>日程</button>
+      <button class="btn btn-sm" onclick="closeModal();goPage('flow',${id})"><i class="ti ti-list-check"></i>流程表</button>
+      <button class="btn btn-sm" onclick="closeModal();goPage('contract',${id})"><i class="ti ti-file-text"></i>合約</button>
+      <button class="btn btn-sm" style="color:#A32D2D;border-color:#F7C1C1" onclick="deleteClient(${id})"><i class="ti ti-trash"></i>刪除</button>
+    </div>`;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function goPage(page,id){
+  nav(page,null);
+  setTimeout(()=>{
+    if(page==='timeline'){document.getElementById('tl-select').value=id;renderTimeline();}
+    if(page==='flow'){document.getElementById('fl-client').value=id;}
+    if(page==='contract'){document.getElementById('ct-select').value=id;fillContract();}
+  },50);
+}
+
+function deleteClient(id){
+  if(!confirm('確定要刪除這位客戶的資料嗎？'))return;
+  clients=clients.filter(c=>c.id!==id);
+  closeModal();initSelects();renderClients();renderPayment();toast('已刪除客戶資料');
+}
+
+function closeModal(){document.getElementById('detail-modal').classList.remove('open')}
+
+function renderTimeline(){
+  const id=parseInt(document.getElementById('tl-select').value);
+  const c=clients.find(x=>x.id===id);
+  if(!c){document.getElementById('tl-view').innerHTML='';return;}
+  document.getElementById('tl-view').innerHTML=stages.map((s,i)=>{
+    const st=stageStatus(c,i);
+    return `<div class="tl-item">
+      <div class="tl-dot ${st}"><i class="ti ${s.icon}" style="font-size:12px"></i></div>
+      <div>
+        <div class="tl-title">${s.label}${st==='done'?' ✓':st==='active'?' ← 進行中':''}</div>
+        <div class="tl-sub">${s.sub}</div>
+      </div></div>`;
+  }).join('');
+  document.getElementById('tl-ai-box').style.display='none';
+}
+
+async function aiTimeline(){
+  const id=parseInt(document.getElementById('tl-select').value);
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const box=document.getElementById('tl-ai-box');
+  const out=document.getElementById('tl-ai-out');
+  box.style.display='block';
+  out.innerHTML='<span class="ai-loading">AI 分析中，請稍候…</span>';
+  const days=Math.ceil((new Date(c.date)-new Date())/864e5);
+  await callAI(out,`你是${STUDIO.name}的婚禮顧問助理。
+客戶：${c.groom} & ${c.bride}，婚禮日期：${c.date}（距今${days}天），場地：${c.venue}，桌數：${c.tables}桌
+服務：${c.service}，目前狀態：${sm[c.status].label}，備註：${c.note||'無'}
+請給出具體可執行的三項重點待辦事項（繁體中文，條列式，每點30字以內）。`);
+}
+
+function switchFlowTab(tab,el){
+  flowTab=tab;
+  document.querySelectorAll('#page-flow .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('fl-'+tab).classList.add('active');
+}
+
+function renderFlowItems(cid, items){
+  const el=document.getElementById(cid);
+  el.innerHTML=items.map((it,i)=>`<div class="flow-item">
+    <div class="flow-num">${i+1}</div>
+    <div class="flow-time">${it.time}</div>
+    <div><div class="flow-title">${it.title}</div>${it.note?`<div class="flow-note">${it.note}</div>`:''}</div>
+  </div>`).join('');
+}
+
+async function aiFlow(){
+  const id=parseInt(document.getElementById('fl-client').value);
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const typeName=flowTab==='wedding'?'迎娶儀式':'文定儀式';
+  const box=document.getElementById('fl-ai-box');
+  const out=document.getElementById('fl-ai-out');
+  box.style.display='block';
+  out.innerHTML='<span class="ai-loading">AI 生成流程中…</span>';
+  await callAI(out,`你是${STUDIO.name}的婚禮顧問 Bella，請為以下客戶客製化【${typeName}】詳細流程表：
+客戶：${c.groom} & ${c.bride}，婚禮日期：${c.date}，場地：${c.venue}，桌數：${c.tables}桌
+服務：${c.service}，備註：${c.note||'無'}
+請列出完整流程（含建議時間、事項、注意事項），格式：時間 事項 — 注意事項，共10-14個步驟，繁體中文。`);
+}
+
+function printFlow(){
+  const id=parseInt(document.getElementById('fl-client').value);
+  const c=clients.find(x=>x.id===id)||{groom:'',bride:''};
+  const typeName=flowTab==='wedding'?'迎娶儀式':'文定儀式';
+  const items=flowTab==='wedding'?defaultWedding:defaultWendin;
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8">
+  <title>${c.groom} & ${c.bride} ${typeName}流程表</title>
+  <style>
+    body{font-family:-apple-system,sans-serif;padding:2.5rem;max-width:640px;margin:0 auto;color:#1a1a1a}
+    h1{font-size:20px;font-weight:600;margin-bottom:4px}
+    .sub{font-size:13px;color:#666;margin-bottom:1.5rem}
+    .item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
+    .num{width:24px;height:24px;border-radius:50%;background:#EEEDFE;color:#534AB7;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+    .time{font-size:12px;color:#888;min-width:42px;padding-top:2px}
+    .title{font-size:13px;font-weight:600}.note{font-size:12px;color:#666;margin-top:2px}
+    .footer{margin-top:2rem;font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:1rem}
+    @media print{.no-print{display:none}}
+  </style></head><body>
+  <h1>貝嘉婚創 × ${c.groom} & ${c.bride}</h1>
+  <div class="sub">${typeName}流程表 ｜ ${c.date} ｜ ${c.venue}</div>
+  ${items.map((it,i)=>`<div class="item"><div class="num">${i+1}</div><div class="time">${it.time}</div><div><div class="title">${it.title}</div>${it.note?`<div class="note">${it.note}</div>`:''}</div></div>`).join('')}
+  <div class="footer">${STUDIO.name} ｜ ${STUDIO.web}<br>如有任何問題，請聯繫 Bella</div>
+  <div class="no-print" style="margin-top:1.5rem"><button onclick="window.print()" style="padding:8px 20px;background:#7F77DD;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px">列印</button></div>
+  </body></html>`);
+  win.document.close();
+}
+
+function fillContract(){
+  const id=parseInt(document.getElementById('ct-select').value);
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  document.getElementById('ct-service').value=c.service;
+  document.getElementById('ct-wedding').value=c.date;
+  document.getElementById('ct-fee').value=c.fee||'';
+  document.getElementById('ct-date').value=new Date().toISOString().split('T')[0];
+}
+
+async function genContract(){
+  const id=parseInt(document.getElementById('ct-select').value);
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const fee=document.getElementById('ct-fee').value||'（未填）';
+  const dep=document.getElementById('ct-dep').value;
+  const depAmt=fee!=='（未填）'?Math.round(Number(fee)*dep/100).toLocaleString()+'元':'依比例計算';
+  const extra=document.getElementById('ct-extra').value;
+  const box=document.getElementById('ct-box');
+  const out=document.getElementById('ct-out');
+  box.style.display='block';
+  out.innerHTML='<span class="ai-loading">AI 擬定合約中…</span>';
+  await callAI(out,`你是${STUDIO.name}的婚禮顧問，負責人${STUDIO.owner}，統編${STUDIO.tax}，網站${STUDIO.web}。
+請擬定一份完整中文婚禮服務合約草稿，條款清楚、語氣專業，包含：合約雙方資訊、服務項目與範圍、費用與付款方式（含訂金）、取消與退費條款、雙方義務、不可抗力條款、特殊約定、簽署欄位。
+
+合約資訊：
+- 合約日期：${document.getElementById('ct-date').value}
+- 甲方（客戶）：${c.groom} 先生 / ${c.bride} 女士，電話：${c.phone}
+- 乙方（工作室）：${STUDIO.name}，統編${STUDIO.tax}
+- 婚禮日期：${c.date}，場地：${c.venue}，桌數：${c.tables}桌
+- 服務項目：${document.getElementById('ct-service').value}
+- 服務費用：${fee==='（未填）'?fee:Number(fee).toLocaleString()+'元'}
+- 訂金（${dep}%）：${depAmt}
+${extra?'- 特殊條款：'+extra:''}
+
+請直接輸出合約全文，勿加前言或說明。`);
+}
+
+function copyText(id){
+  const txt=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(()=>toast('已複製到剪貼簿！')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('已複製！');
+  });
+}
+
+function addVendor(){
+  const name=document.getElementById('v-name').value.trim();
+  if(!name){toast('請輸入廠商名稱');return;}
+  vendors.push({id:nextVid++,name,cat:document.getElementById('v-cat').value,contact:document.getElementById('v-contact').value,phone:document.getElementById('v-phone').value,note:document.getElementById('v-note').value});
+  ['v-name','v-contact','v-phone','v-note'].forEach(id=>document.getElementById(id).value='');
+  renderVendors();toast('廠商已新增');
+}
+
+function renderVendors(){
+  const tb=document.getElementById('vendor-tbody');
+  tb.innerHTML=vendors.length?vendors.map(v=>`<tr>
+    <td style="font-weight:500">${v.name}</td>
+    <td><span class="badge bp">${v.cat}</span></td>
+    <td>${v.contact||'—'}</td>
+    <td>${v.phone||'—'}</td>
+    <td style="color:var(--text-secondary);font-size:12px">${v.note||'—'}</td>
+    <td><button class="btn btn-sm" onclick="delVendor(${v.id})"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join(''):'<tr><td colspan="6" style="padding:1.5rem;text-align:center;color:var(--text-secondary);font-size:13px">尚未新增廠商</td></tr>';
+}
+
+function delVendor(id){
+  if(!confirm('確定刪除此廠商？'))return;
+  vendors=vendors.filter(v=>v.id!==id);renderVendors();toast('已刪除');
+}
+
+function renderPayment(){
+  const el=document.getElementById('payment-list');
+  if(!clients.length){el.innerHTML='<div style="color:var(--text-secondary);font-size:13px;padding:2rem">尚未新增客戶</div>';return;}
+  el.innerHTML=clients.map(c=>{
+    const pct=c.fee?Math.round(c.paid/c.fee*100):0;
+    const remain=(c.fee||0)-c.paid;
+    const cls=pct>=100?'bd':pct>0?'bc':'bf';
+    const lbl=pct>=100?'已結清':pct>0?'部分已付':'未付';
+    return `<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:14px;font-weight:600">${c.groom} & ${c.bride}</div>
+        <span class="badge ${cls}">${lbl}</span>
+      </div>
+      <div class="payment-bar-wrap"><div class="payment-bar" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="pay-row" style="margin-top:8px">
+        <span style="color:var(--text-secondary)">服務費用</span>
+        <span>${(c.fee||0).toLocaleString()} 元</span><span></span>
+      </div>
+      <div class="pay-row">
+        <span style="color:var(--text-secondary)">已收款</span>
+        <span style="color:#3B6D11;font-weight:600">${c.paid.toLocaleString()} 元</span>
+        <input type="number" style="width:110px;text-align:right" value="${c.paid}" onchange="updatePaid(${c.id},this.value)">
+      </div>
+      <div class="pay-row">
+        <span style="color:var(--text-secondary)">待收款</span>
+        <span style="color:${remain>0?'#A32D2D':'#3B6D11'};font-weight:600">${remain.toLocaleString()} 元</span>
+        <span style="font-size:11px;color:var(--text-secondary)">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updatePaid(id,val){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  c.paid=Math.max(0,parseInt(val)||0);
+  renderClients();renderPayment();
+}
+
+function addClient(){
+  const g=document.getElementById('f-groom').value.trim();
+  const b=document.getElementById('f-bride').value.trim();
+  if(!g||!b){toast('請填寫新郎與新娘姓名');return;}
+  clients.push({id:nextId++,groom:g,bride:b,phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value,date:document.getElementById('f-date').value,venue:document.getElementById('f-venue').value,tables:parseInt(document.getElementById('f-tables').value)||0,service:document.getElementById('f-service').value,fee:parseInt(document.getElementById('f-fee').value)||0,note:document.getElementById('f-note').value,status:document.getElementById('f-status').value,paid:0});
+  ['f-groom','f-bride','f-phone','f-email','f-date','f-venue','f-tables','f-fee','f-note'].forEach(id=>document.getElementById(id).value='');
+  initSelects();renderClients();renderPayment();nav('clients',null);toast('客戶已新增！');
+}
+
+async function callAI(outEl,prompt){
+  if(!API_KEY){
+    outEl.textContent='⚠️ 請先在程式碼中填入 Anthropic API Key（搜尋 API_KEY 變數），才能使用 AI 功能。';
+    return;
+  }
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    outEl.textContent=d.content?.[0]?.text||'AI 未能回應，請稍後再試。';
+  }catch(e){outEl.textContent='連線失敗，請確認網路連線後再試。';}
+}
+
+const titles={clients:'所有客戶',add:'新增客戶',timeline:'婚禮日程追蹤',flow:'流程表製作',contract:'合約擬定',vendor:'廠商管理',payment:'付款追蹤'};
+
+function nav(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')?.includes("'"+name+"'"))n.classList.add('active')});
+  document.getElementById('page-title').textContent=titles[name]||'';
+  if(name==='payment')renderPayment();
+}
+
+// 初始化
+initSelects();
+renderClients();
+renderTimeline();
+renderFlowItems('fl-wedding-view',defaultWedding);
+renderFlowItems('fl-wendin-view',defaultWendin);
+renderVendors();
+fillContract();
+</script>
+</body>
+</html>
